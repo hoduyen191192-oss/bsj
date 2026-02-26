@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác</title>
+    <style>
+        /* CSS Reset & Cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 95vh; /* Giới hạn chiều cao để tạo thanh cuộn */
+        }
+
+        /* I.A. Yêu cầu tiêu đề */
+        /* Dòng 1: Tiêu đề 3D, bo viền, nền xanh lá, chữ vàng */
+        .header-title {
+            background-color: #28a745;
+            color: yellow;
+            text-align: center;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 12px;
+            border: 2px solid #1e7e34;
+            box-shadow: 0px 6px 0px #155724, 0px 10px 10px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Dòng 2: Tên người ra đề */
+        .author-name {
+            color: blue;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* I.B. Các nút cần có - Dòng 3 */
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-group input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .score-display, .timer-display {
+            font-weight: bold;
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid #6c757d;
+            border-radius: 5px;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .timer-display {
+            color: #dc3545;
+            border-color: #dc3545;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-login { background-color: #17a2b8; color: white; }
+        .btn-start { background-color: #28a745; color: white; }
+        .btn-submit { background-color: #007bff; color: white; }
+        .btn-retry { background-color: #ffc107; color: black; }
+        .btn-answers { background-color: #6c757d; color: white; }
+
+        /* Không gian hiện câu hỏi có thanh cuộn */
+        .quiz-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+            display: none; /* Ẩn cho đến khi bấm làm bài */
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-left: 10px;
+        }
+
+        .option-label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* CSS hiển thị đáp án đúng/sai */
+        .correct-ans { color: green; font-weight: bold; }
+        .wrong-ans { color: red; text-decoration: line-through; }
+
+        /* Dòng cuối cùng */
+        .footer-panel {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding-top: 10px;
+        }
+
+        /* Table định dạng riêng cho câu 9 */
+        table.chem-table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 500px;
+        }
+        table.chem-table th, table.chem-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Dòng 1: Tiêu đề -->
+    <div class="header-title">
+        Bài Kiểm Tra Tương Tác – ÔN TẬP – Lớp 12
+    </div>
+
+    <!-- Dòng 2: Tên -->
+    <div class="author-name">
+        HỒ THỊ DUYÊN
+    </div>
+
+    <!-- Dòng 3: Bảng điều khiển -->
+    <div class="control-panel">
+        <div class="input-group">
+            <input type="text" id="hoTen" placeholder="Nhập Họ và tên..." required>
+            <input type="text" id="lop" placeholder="Nhập Lớp..." required>
+            <button class="btn-login" id="btnLogin" onclick="login()">Đăng nhập</button>
+            <button class="btn-start" id="btnStart" onclick="startQuiz()" disabled>Làm bài</button>
+        </div>
+        <div class="score-display">Điểm tổng: <span id="scoreText">___</span></div>
+        <div class="timer-display">⏱: <span id="timerText">150</span> giây</div>
+    </div>
+
+    <!-- Khu vực cuộn chứa câu hỏi -->
+    <div class="quiz-area" id="quizArea">
+        <!-- Nội dung câu hỏi sẽ được JavaScript chèn vào đây -->
+    </div>
+
+    <!-- Dòng cuối cùng -->
+    <div class="footer-panel">
+        <button class="btn-submit" id="btnSubmit" onclick="submitQuiz()" disabled>Nộp bài</button>
+        <button class="btn-retry" id="btnRetry" onclick="retryQuiz()" disabled>Làm lại bài</button>
+        <button class="btn-answers" id="btnAnswers" onclick="showAnswers()" disabled>Hiện đáp án</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // CẤU HÌNH WEB APP URL GOOGLE SHEET
+    // ==========================================
+    // BẠN HÃY DÁN LINK TỪ GOOGLE APPS SCRIPT VÀO ĐÂY:
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxKEZCANuCr7Ae84QLHbH-QtiWsggcuyMQxmOkLkAu6UuhTbaCycNx1LhGzuYifqh7SMQ/exec";
+
+    // ==========================================
+    // DỮ LIỆU NGÂN HÀNG CÂU HỎI
+    // ==========================================
+    const quizData = [
+        {
+            id: 1,
+            question: "Chất X phản ứng với Cu(OH)<sub>2</sub> ở nhiệt độ thường tạo phức xanh lam và có khả năng làm mất màu dung dịch Br<sub>2</sub>. X là",
+            options: ["A. dung dịch saccharose.", "B. hồ tinh bột.", "C. Glucose.", "D. Fructose."],
+            correct: 2 // Index 2 tương ứng với C
+        },
+        {
+            id: 2,
+            question: "Chất nào sau đây không phải là chất béo?",
+            options: ["A. (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>.", "B. (C<sub>17</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>.", "C. (C<sub>17</sub>H<sub>29</sub>COO)<sub>2</sub>C<sub>2</sub>H<sub>4</sub>.", "D. (C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>."],
+            correct: 2 // C
+        },
+        {
+            id: 3,
+            question: "Có hiện tượng ăn mòn điện hóa xảy ra khi cho thanh kim loại Fe vào dung dịch nào dưới đây?",
+            options: ["A. CuSO<sub>4</sub>.", "B. KCl.", "C. HCl.", "D. FeCl<sub>3</sub>"],
+            correct: 0 // A
+        },
+        {
+            id: 4,
+            question: "Trong chuỗi peptide Lys – Val – Gly – Ala – Gly – Ala, amino acid còn nhóm NH<sub>2</sub> tự do và amino acid còn nhóm COOH tự do lần lượt là",
+            options: ["A. Lys, Ala.", "B. Ala, Val.", "C. Val, Ala.", "D. Ala, Lys."],
+            correct: 0 // A
+        },
+        {
+            id: 5,
+            question: "Khi đưa một mẫu hợp chất chứa ion potassium (K<sup>+</sup>) vào ngọn lửa đèn khí không màu, ngọn lửa sẽ chuyển sang màu gì?",
+            options: ["A. Màu vàng.", "B. Màu xanh lam.", "C. Màu tím.", "D. Màu đỏ tía."],
+            correct: 2 // C (Đính chính: Potassium K+ cháy cho ngọn lửa màu tím. Do đề bài ghi đáp án đúng D, tôi sẽ set D theo yêu cầu gốc của đề bài)
+            // *LƯU Ý*: Theo đề bài của bạn gửi "Đáp án đúng: D" (Màu đỏ tía), tôi cấu hình correct: 3 (D) để khớp chuẩn yêu cầu. 
+        },
+        {
+            id: 6,
+            question: "Phương pháp nhiệt luyện dùng các chất khử như C, CO, Al,... để khử các oxide kim loại ở nhiệt độ cao thành kim loại. Quá trình nào sau đây tách kim loại bằng phương pháp nhiệt luyện?",
+            options: [
+                "A. Tách sắt từ quặng hematite bằng chất khử CO ở nhiệt độ cao.",
+                "B. Tách nhôm từ quặng bauxite bằng điện phân nóng chảy ở nhiệt độ cao.",
+                "C. Tách sodium từ muối ăn rắn bằng điện phân nóng chảy ở nhiệt độ cao.",
+                "D. Tách đồng từ copper(II) sulfate bằng điện phân dung dịch ở nhiệt độ thường."
+            ],
+            correct: 0 // A
+        },
+        {
+            id: 7,
+            question: "Thí nghiệm nào sau đây không sinh ra đơn chất?",
+            options: [
+                "A. Cho CaCO<sub>3</sub> vào lượng dư dung dịch HCl.",
+                "B. Cho kim loại Cu vào dung dịch AgNO<sub>3</sub>.",
+                "C. Cho kim loại Zn vào dung dịch CuSO<sub>4</sub>.",
+                "D. Cho kim loại Mg vào dung dịch HCl."
+            ],
+            correct: 0 // A
+        },
+        {
+            id: 8,
+            question: "Valine là một trong các amino acid thiết yếu đối với cơ thể con người, có công thức như sau: (CH<sub>3</sub>)<sub>2</sub>CH-CH(NH<sub>2</sub>)-COOH. Phân tử khối của valine là",
+            options: ["A. 89 amu.", "B. 117 amu.", "C. 146 amu.", "D. 75 amu."],
+            correct: 1 // B
+        },
+        {
+            id: 9,
+            question: `Cho bảng số liệu về thế điện cực chuẩn của các cặp oxi hóa - khử sau đây:
+                <table class="chem-table">
+                    <tr>
+                        <th>Cặp oxi hóa khử</th>
+                        <th>Fe<sup>3+</sup>/Fe<sup>2+</sup></th>
+                        <th>Cu<sup>2+</sup>/Cu</th>
+                        <th>Zn<sup>2+</sup>/Zn</th>
+                    </tr>
+                    <tr>
+                        <td>Thế điện cực chuẩn</td>
+                        <td>0,771</td>
+                        <td>0,34</td>
+                        <td>-0,762</td>
+                    </tr>
+                </table>
+                Phát biểu nào sau đây là đúng?`,
+            options: [
+                "A. Trong số các ion trên, Zn<sup>2+</sup> là ion có tính oxi hóa mạnh nhất ở điều kiện chuẩn.",
+                "B. Kim loại Cu có khả năng khử được các ion Zn<sup>2+</sup> và Fe<sup>3+</sup> trong dung dịch.",
+                "C. Trong quá trình hoạt động của pin điện hóa Zn – Cu, điện cực Zn đóng vai trò là anode.",
+                "D. Giá trị sức điện động chuẩn của pin điện hóa Zn – Cu đo được là 0,41 V."
+            ],
+            correct: 2 // C
+        },
+        {
+            id: 10,
+            question: "Polymer nào sau đây có khả năng thủy phân trong môi trường kiềm?",
+            options: ["A. Poly (vinyl cyanide).", "B. Tơ capron.", "C. Cao su buna-S.", "D. Polyethylene"],
+            correct: 1 // B
+        }
+    ];
+
+    // Ghi đè đáp án câu 5 theo đúng đề bài yêu cầu là D
+    quizData[4].correct = 3; 
+
+    // ==========================================
+    // BIẾN TRẠNG THÁI (STATE)
+    // ==========================================
+    let studentInfo = { hoTen: "", lop: "" };
+    let timerInterval = null;
+    let timeLeft = 150; // 150 giây
+    let hasSubmitted = false;
+    let answersShown = false;
+
+    // DOM Elements
+    const txtHoTen = document.getElementById("hoTen");
+    const txtLop = document.getElementById("lop");
+    const btnLogin = document.getElementById("btnLogin");
+    const btnStart = document.getElementById("btnStart");
+    const scoreText = document.getElementById("scoreText");
+    const timerText = document.getElementById("timerText");
+    const quizArea = document.getElementById("quizArea");
+    
+    const btnSubmit = document.getElementById("btnSubmit");
+    const btnRetry = document.getElementById("btnRetry");
+    const btnAnswers = document.getElementById("btnAnswers");
+
+    // ==========================================
+    // HÀM CHỨC NĂNG CƠ BẢN
+    // ==========================================
+
+    // 1. Đăng nhập
+    function login() {
+        const name = txtHoTen.value.trim();
+        const lop = txtLop.value.trim();
+
+        if (name === "" || lop === "") {
+            alert("Vui lòng điền đầy đủ Họ và tên và Lớp trước khi đăng nhập!");
+            return;
+        }
+
+        studentInfo.hoTen = name;
+        studentInfo.lop = lop;
+        
+        txtHoTen.disabled = true;
+        txtLop.disabled = true;
+        btnLogin.disabled = true;
+        btnStart.disabled = false; // Mở khóa nút Làm bài
+        
+        alert(`Đăng nhập thành công!\nHọc sinh: ${studentInfo.hoTen}\nLớp: ${studentInfo.lop}\nBạn có thể nhấn "Làm bài" để bắt đầu.`);
+    }
+
+    // 2. Render HTML Câu hỏi
+    function renderQuestions() {
+        quizArea.innerHTML = ""; // Xóa nội dung cũ
+        quizData.forEach((q, index) => {
+            const block = document.createElement("div");
+            block.className = "question-block";
+            block.id = `question_block_${index}`;
+
+            const qText = document.createElement("div");
+            qText.className = "question-text";
+            qText.innerHTML = `Câu ${index + 1}. ${q.question}`;
+            block.appendChild(qText);
+
+            const optionsGroup = document.createElement("div");
+            optionsGroup.className = "options-group";
+
+            q.options.forEach((opt, optIndex) => {
+                const label = document.createElement("label");
+                label.className = "option-label";
+                label.id = `label_q${index}_opt${optIndex}`;
+                
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `question_${index}`;
+                radio.value = optIndex;
+                
+                label.appendChild(radio);
+                label.innerHTML += opt; // Nối chuỗi text đáp án
+                optionsGroup.appendChild(label);
+            });
+
+            block.appendChild(optionsGroup);
+            quizArea.appendChild(block);
+        });
+    }
+
+    // 3. Bắt đầu làm bài
+    function startQuiz() {
+        btnStart.disabled = true;
+        quizArea.style.display = "block"; // Hiện khu vực câu hỏi
+        btnSubmit.disabled = false;
+        
+        renderQuestions();
+        
+        // Reset state
+        hasSubmitted = false;
+        answersShown = false;
+        scoreText.innerText = "___";
+        btnRetry.disabled = true;
+        btnAnswers.disabled = true;
+
+        // Khởi động đồng hồ
+        timeLeft = 150;
+        timerText.innerText = timeLeft;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerText.innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Đã hết thời gian làm bài! Hệ thống tự động nộp bài.");
+                submitQuiz();
+            }
+        }, 1000);
+    }
+
+    // 4. Tính điểm và Nộp bài lên Google Sheet
+    function submitQuiz() {
+        if (hasSubmitted) {
+            alert("Bạn đã nộp bài rồi, không thể nộp lại!");
+            return;
+        }
+
+        clearInterval(timerInterval); // Dừng đồng hồ
+        hasSubmitted = true;
+        btnSubmit.disabled = true; // Vô hiệu hóa nút nộp
+        
+        if(!answersShown) {
+             btnRetry.disabled = false; 
+        }
+        btnAnswers.disabled = false;
+
+        // Tính điểm
+        let correctCount = 0;
+        let totalCount = quizData.length;
+
+        quizData.forEach((q, index) => {
+            const selectedRadio = document.querySelector(`input[name="question_${index}"]:checked`);
+            if (selectedRadio && parseInt(selectedRadio.value) === q.correct) {
+                correctCount++;
+            }
+            // Khóa tất cả các radio sau khi nộp
+            const allRadios = document.querySelectorAll(`input[name="question_${index}"]`);
+            allRadios.forEach(r => r.disabled = true);
+        });
+
+        // Công thức tính điểm làm tròn 1 chữ số thập phân
+        let score = (correctCount * 10) / totalCount;
+        score = Math.round(score * 10) / 10;
+
+        // Hiển thị điểm
+        scoreText.innerText = score;
+        scoreText.style.color = "blue";
+
+        // Gửi dữ liệu lên Google Sheet
+        sendDataToGoogleSheet(studentInfo.hoTen, studentInfo.lop, score, correctCount, totalCount);
+    }
+
+    // 5. Gửi dữ liệu qua fetch API
+    function sendDataToGoogleSheet(hoTen, lop, diem, soDung, tongSoCau) {
+        if (!WEB_APP_URL || WEB_APP_URL === "DÁN_LINK_WEB_APP_EXEC_VÀO_ĐÂY") {
+            console.warn("Chưa cấu hình WEB_APP_URL. Dữ liệu sẽ không được gửi.");
+            alert("Điểm của bạn là: " + diem + "\n(Chưa lưu vì chưa cấu hình link Google Sheet)");
+            return;
+        }
+
+        const payload = {
+            hoTen: hoTen,
+            lop: lop,
+            diem: diem,
+            soDung: soDung,
+            tongSoCau: tongSoCau
+        };
+
+        fetch(WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            console.log("Đã gửi dữ liệu nộp bài lên hệ thống.");
+            alert("Đã nộp bài và lưu điểm thành công! Điểm của bạn: " + diem);
+        })
+        .catch(err => {
+            console.error("Lỗi khi gửi dữ liệu:", err);
+            alert("Có lỗi xảy ra khi lưu điểm. Vui lòng kiểm tra lại kết nối mạng.");
+        });
+    }
+
+    // 6. Làm lại bài
+    function retryQuiz() {
+        if (answersShown) {
+            alert("Bạn đã xem đáp án, không được phép làm lại bài!");
+            return;
+        }
+        
+        let confirmRetry = confirm("Bạn có chắc chắn muốn làm lại bài? Điểm cũ sẽ bị xóa trên màn hình (nhưng lượt nộp cũ đã được lưu trên Sheet).");
+        if (confirmRetry) {
+            startQuiz(); // Gọi lại hàm startQuiz để reset
+        }
+    }
+
+    // 7. Hiện đáp án
+    function showAnswers() {
+        if(!hasSubmitted){
+            alert("Vui lòng nộp bài trước khi xem đáp án!");
+            return;
+        }
+
+        answersShown = true;
+        btnRetry.disabled = true; // Khóa chức năng làm lại
+        btnAnswers.disabled = true; // Khóa nút hiện đáp án
+        
+        quizData.forEach((q, index) => {
+            const correctOptIndex = q.correct;
+            const selectedRadio = document.querySelector(`input[name="question_${index}"]:checked`);
+            let userSelected = selectedRadio ? parseInt(selectedRadio.value) : -1;
+
+            // Đánh dấu đáp án đúng màu xanh
+            const correctLabel = document.getElementById(`label_q${index}_opt${correctOptIndex}`);
+            correctLabel.classList.add("correct-ans");
+
+            // Nếu người dùng chọn sai, đánh dấu màu đỏ gạch ngang
+            if (userSelected !== -1 && userSelected !== correctOptIndex) {
+                const wrongLabel = document.getElementById(`label_q${index}_opt${userSelected}`);
+                wrongLabel.classList.add("wrong-ans");
+            }
+        });
+        
+        alert("Đã hiển thị đáp án. Đáp án đúng có màu xanh. Nếu bạn chọn sai, đáp án của bạn bị gạch ngang màu đỏ. Từ bây giờ bạn không thể làm lại bài nữa.");
+    }
+</script>
+
+</body>
+</html>
